@@ -1,2 +1,2 @@
-7a80497c34dd3d4cedb7f0e4f6e082e62a6b16fa
-2026-11-24 Merge branch 'http-server-version' of https://github.com/kanoqwq/UFI-TOOLS into http-server-version
+d8ddb10992d1088f72f0cdefee9292b8ce74e76f
+2026-12-26 feat: add iperf3 switches and complete PR compatibility fixes

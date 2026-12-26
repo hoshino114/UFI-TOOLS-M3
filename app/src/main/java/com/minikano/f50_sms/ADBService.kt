@@ -56,7 +56,6 @@ class ADBService : Service() {
     private val adbExecutor = Executors.newSingleThreadExecutor()
     private val adbMaintenanceExecutor = Executors.newSingleThreadExecutor()
     private val adbWatchdogExecutor = Executors.newSingleThreadScheduledExecutor()
-    private val iperfExecutor = Executors.newSingleThreadExecutor()
     private var disableFOTATimes = 3
 
     private  val TAG = "UFI_TOOLS_LOG_ADBService"
@@ -117,7 +116,7 @@ class ADBService : Service() {
 
             // 等文件拷贝完成后再继续
             startAdbKeepAliveTask(applicationContext)
-            startIperfTask(applicationContext)
+            com.minikano.f50_sms.utils.Iperf3Manager.initialize(applicationContext)
 
             handler.post(runnableSMSAndDataFlowCheck)
             handler.post(runnableSMB)
@@ -309,29 +308,6 @@ class ADBService : Service() {
                 KanoLog.e(TAG, "激活SMB内置脚本错误")
             }
             handler.postDelayed(this, 30_000)
-        }
-    }
-
-    private fun startIperfTask(context: Context){
-        iperfExecutor.execute {
-            try{
-                KanoLog.d(TAG, "iperf3启动中...")
-                killProcessByName("iperf3")
-                val result =
-                    executeShellFromAssetsSubfolderWithArgs(
-                        applicationContext,
-                        "shell/iperf3",
-                        "-s",
-                        "-D",
-                    )
-                if (result != null) {
-                    KanoLog.d(TAG, "iperf3已启动")
-                } else {
-                    KanoLog.e(TAG, "iperf3启动失败(用户模式)")
-                }
-            }catch (e:Exception){
-                KanoLog.e(TAG, "iperf3命令执行出错",e)
-            }
         }
     }
 
@@ -595,7 +571,7 @@ class ADBService : Service() {
         adbExecutor.shutdownNow()
         adbMaintenanceExecutor.shutdownNow()
         adbWatchdogExecutor.shutdownNow()
-        iperfExecutor.shutdownNow()
+        com.minikano.f50_sms.utils.Iperf3Manager.shutdown()
 
         if (::batteryReceiver.isInitialized) {
             unregisterReceiver(batteryReceiver)
